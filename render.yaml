@@ -1,0 +1,35 @@
+# Render Blueprint — one-click deploy for Ariadne.
+#
+# How to use:
+#   1. Push this repo to GitHub.
+#   2. On https://render.com  →  New  →  Blueprint  →  pick your repo.
+#   3. Render reads this file and creates the service. When prompted, paste your
+#      CognoDB URI and password (the two values marked `sync: false`).
+#   4. After the first deploy, seed the database ONCE from your own machine
+#      (it's a one-off write, not part of the running service):
+#         NEO4J_URI=... NEO4J_USER=cognodb NEO4J_PASSWORD=... npm run seed
+#      (or just run `npm run seed` locally with the same .env).
+#
+# The backend serves the built React frontend, so this is a single web service.
+# Render injects PORT automatically; the app reads it from the environment.
+services:
+  - type: web
+    name: ariadne
+    runtime: node
+    plan: free
+    region: virginia           # match your CognoDB region (US-East / Virginia)
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: NEO4J_URI          # bolt+s://<id>.databases.cognodb.cloud
+        sync: false             # prompted + stored as a secret, never in git
+      - key: NEO4J_USER
+        value: cognodb
+      - key: NEO4J_PASSWORD
+        sync: false             # prompted + stored as a secret
+      - key: NEO4J_DATABASE
+        value: neo4j
